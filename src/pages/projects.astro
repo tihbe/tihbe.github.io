@@ -5,7 +5,7 @@ interface Project {
   title: string;
   description: string;
   type: 'web' | 'package';
-  url: string;
+  url?: string;
   screenshot?: string;
   badge?: string;
   badgeUrl?: string;
@@ -16,7 +16,6 @@ const projects: Project[] = [
     title: 'RunScan',
     description: 'Take a photo of your treadmill screen and it logs the run to Strava. AI reads pace, distance, and time off the display. No manual entry.',
     type: 'web',
-    url: 'https://runscan.ibapps.net',
     screenshot: '/screenshots/runscan.png',
   },
   {
@@ -72,12 +71,14 @@ const cleanUrl = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
     </header>
 
     <div class="proj-list">
-      {projects.map(p => (
-        <a
+      {projects.map(p => {
+        const Row = p.url ? 'a' : 'div';
+        return (
+        <Row
           href={p.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="proj-row"
+          target={p.url ? '_blank' : undefined}
+          rel={p.url ? 'noopener noreferrer' : undefined}
+          class:list={['proj-row', { 'is-static': !p.url }]}
           data-kind={p.type}
         >
           <div class="proj-visual">
@@ -96,13 +97,16 @@ const cleanUrl = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
               <span class="proj-kind">{p.type === 'web' ? 'web app' : (p.badge ?? 'package').toLowerCase()}</span>
             </div>
             <p class="proj-desc">{p.description}</p>
-            <span class="proj-url">
-              {cleanUrl(p.url)}
-              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 10L10 2M10 2H5M10 2v5"/></svg>
-            </span>
+            {p.url && (
+              <span class="proj-url">
+                {cleanUrl(p.url)}
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 10L10 2M10 2H5M10 2v5"/></svg>
+              </span>
+            )}
           </div>
-        </a>
-      ))}
+        </Row>
+        );
+      })}
     </div>
   </article>
 </Base>
@@ -165,7 +169,7 @@ const cleanUrl = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
     filter: saturate(0.9) brightness(0.9);
     transition: filter var(--dur-med) var(--ease-out);
   }
-  .proj-row:hover .proj-visual img {
+  .proj-row:not(.is-static):hover .proj-visual img {
     filter: saturate(1) brightness(1);
   }
 
@@ -206,7 +210,7 @@ const cleanUrl = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
     margin: 0;
     transition: color var(--dur-fast) var(--ease-out);
   }
-  .proj-row:hover .proj-title {
+  .proj-row:not(.is-static):hover .proj-title {
     color: var(--color-accent);
   }
 
